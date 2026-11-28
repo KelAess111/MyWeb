@@ -10,7 +10,7 @@ const stages = {
   reveal: [3160, 'done'],
 }
 
-function Glyphs({ text, offset }) {
+export function Glyphs({ text, offset }) {
   return Array.from(text, (glyph, index) => {
     const n = index + offset
     const jitter = (factor, range) => (n * factor + 17) % range
@@ -47,7 +47,7 @@ function makeDataStreams() {
   }))
 }
 
-function DataStreams() {
+export function DataStreams() {
   const [corners] = useState(makeDataStreams)
   return <div className="home-intro-streams" aria-hidden="true">
     {corners.map((particles, corner) => <div className="home-intro-stream" key={corner}>
@@ -235,11 +235,13 @@ function LayoutScan({ layout }) {
   </div>
 }
 
-export default function HomeIntro({ homeReady, onReveal, onDone }) {
+export default function HomeIntro({ homeReady, onReveal, onDone, visitorChoice }) {
   const [stage, setStage] = useState('loading')
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const enterRef = useRef(null)
   const [scanLayout, setScanLayout] = useState(null)
+  const needsChoice = Boolean(visitorChoice)
+  const phase = stage === 'choice' && !needsChoice ? (reduced ? 'reveal' : 'star') : stage
 
   useEffect(() => {
     const previous = document.body.style.overflow
@@ -248,44 +250,47 @@ export default function HomeIntro({ homeReady, onReveal, onDone }) {
   }, [])
 
   useEffect(() => {
-    if (stage === 'ready') {
+    if (phase === 'choice') return undefined
+    if (phase === 'ready') {
       enterRef.current?.focus({ preventScroll: true })
       return undefined
     }
-    if (stage === 'reveal') onReveal()
-    const [duration, next] = stage === 'loading'
+    if (phase === 'reveal') onReveal()
+    const [duration, next] = phase === 'loading'
       ? (homeReady ? [650, 'greeting'] : [6500, 'greeting'])
-      : stages[stage]
+      : stages[phase]
     const timer = window.setTimeout(() => {
       if (next === 'done') onDone()
       else {
         if (next === 'scan') setScanLayout(readScanLayout())
-        setStage(next)
+        setStage(next === 'star' && needsChoice ? 'choice' : next)
       }
-    }, reduced && stage === 'reveal' ? 140 : duration)
+    }, reduced && phase === 'reveal' ? 140 : duration)
     return () => window.clearTimeout(timer)
-  }, [stage, homeReady, reduced, onReveal, onDone])
+  }, [phase, needsChoice, homeReady, reduced, onReveal, onDone])
 
-  const waiting = ['loading', 'greeting', 'ready', 'shatter'].includes(stage)
+  if (phase === 'choice') return visitorChoice
+
+  const waiting = ['loading', 'greeting', 'ready', 'shatter'].includes(phase)
   return createPortal(
-    <div className={'home-intro home-intro--' + stage} role="dialog" aria-modal="true" aria-label="首页入场">
+    <div className={`home-intro home-intro--${phase}`} role="dialog" aria-modal="true" aria-label="首页入场">
       {waiting && <div className="home-intro-welcome" aria-hidden="true">
-        {stage === 'loading' ? <div className="intro-loader home-intro-loader">
+        {phase === 'loading' ? <div className="intro-loader home-intro-loader">
           <span className="intro-loader-dot" /><span className="intro-loader-dot" /><span className="intro-loader-dot" />
         </div> : <>
           <div className="home-intro-heading">
             <div className="home-intro-kicker"><Glyphs text="WELCOME" offset={1} /></div>
             <h1><Glyphs text="你好，创作者" offset={9} /></h1>
           </div>
-          {stage !== 'greeting' && <p className="home-intro-prompt"><Glyphs text="点击屏幕任意处" offset={16} /></p>}
+          {phase !== 'greeting' && <p className="home-intro-prompt"><Glyphs text="点击屏幕任意处" offset={16} /></p>}
         </>}
       </div>}
-      {(stage === 'ready' || stage === 'shatter') && <DataStreams />}
-      {stage === 'loading' && <span className="home-intro-sr" role="status">正在加载首页</span>}
-      {stage === 'ready' && <button ref={enterRef} className="home-intro-enter" type="button" aria-label="你好，创作者。点击屏幕任意处进入首页" onClick={() => setStage(reduced ? 'reveal' : 'shatter')} />}
-      {stage === 'star' && <CrossStar />}
-      {(stage === 'scan' || stage === 'reveal') && <LayoutScan layout={scanLayout} />}
-      {stage === 'scan' && scanLayout && <DataWave sweepRadius={scanLayout.radius} band={scanLayout.band} />}
+      {(phase === 'ready' || phase === 'shatter') && <DataStreams />}
+      {phase === 'loading' && <span className="home-intro-sr" role="status">正在加载首页</span>}
+      {phase === 'ready' && <button ref={enterRef} className="home-intro-enter" type="button" aria-label="你好，创作者。点击屏幕任意处进入首页" onClick={() => setStage(reduced ? (needsChoice ? 'choice' : 'reveal') : 'shatter')} />}
+      {phase === 'star' && <CrossStar />}
+      {(phase === 'scan' || phase === 'reveal') && <LayoutScan layout={scanLayout} />}
+      {phase === 'scan' && scanLayout && <DataWave sweepRadius={scanLayout.radius} band={scanLayout.band} />}
     </div>,
     document.body,
   )

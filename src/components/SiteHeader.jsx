@@ -2,7 +2,7 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 
-function SiteHeader({ introEnabled, onIntroSettingChange, onTestIntro }) {
+function SiteHeader({ introEnabled, onIntroSettingChange, onTestIntro, onStartRecruiterGuide }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
@@ -11,6 +11,7 @@ function SiteHeader({ introEnabled, onIntroSettingChange, onTestIntro }) {
 
   useEffect(() => {
     let active = true
+    if (!supabase) return undefined
     supabase.auth.getUser().then(({ data }) => { if (active) setUser(data.user) }).catch(() => {})
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -55,9 +56,9 @@ function SiteHeader({ introEnabled, onIntroSettingChange, onTestIntro }) {
             <NavLink to="/" end>
               首页
             </NavLink>
-            <NavLink to="/portfolio">作品</NavLink>
+            <NavLink to="/portfolio" data-recruiter-target="portfolio">作品</NavLink>
             <NavLink to="/share">资料</NavLink>
-            <NavLink to="/profile">关于我</NavLink>
+            <NavLink to="/profile" data-recruiter-target="profile">关于我</NavLink>
             {user ? (
               <button
                 type="button"
@@ -97,6 +98,14 @@ function SiteHeader({ introEnabled, onIntroSettingChange, onTestIntro }) {
                 />
                 <span>显示入场动画（每天首次）</span>
               </label>
+              <button
+                className="settings-checkbox-row"
+                type="button"
+                onClick={() => {
+                  setIsSettingsOpen(false)
+                  onStartRecruiterGuide()
+                }}
+              >开启 HR 导览</button>
               {onTestIntro && <button
                 className="settings-checkbox-row"
                 type="button"

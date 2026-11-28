@@ -3,6 +3,7 @@ let state, plan, uploading = false
 function unwrap(result) { if (!result.ok) throw new Error(result.error); return result.data }
 function show(info) {
   state = info
+  $('reset-first-visit').disabled = !info.url
   $('project').textContent = info.root || '请选择项目文件夹'
   if (!info.url) { $('notice').textContent = info.error || '请选择项目'; return }
   $('website').src = info.url
@@ -19,6 +20,18 @@ async function inspect() {
 }
 $('choose').onclick = () => guard(async () => show(unwrap(await window.studio.choose())))
 $('toggle').onclick = () => guard(async () => show(unwrap(await window.studio.mode(state?.mode === 'edit' ? 'preview' : 'edit'))))
+$('reset-first-visit').onclick = () => {
+  if (!state?.url || uploading) return
+  const url = new URL(state.url)
+  url.pathname = '/'
+  url.hash = ''
+  url.search = ''
+  const editing = state.mode === 'edit'
+  url.searchParams.set(editing ? 'editMode' : 'preview', editing ? 'local' : 'true')
+  url.searchParams.set('studioFirstVisit', '1')
+  $('website').src = url.href
+  $('notice').textContent = '已返回首页重播首次访问流程。'
+}
 $('release').onclick = () => guard(async () => { await inspect(); $('log').textContent = ''; $('publish-dialog').showModal(); $('version').focus() })
 $('close-dialog').onclick = () => { if (!uploading) $('publish-dialog').close() }
 $('publish-dialog').querySelector('form').onsubmit = event => { event.preventDefault(); $('upload').click() }
@@ -26,6 +39,7 @@ $('refresh').onclick = () => guard(inspect)
 $('upload').onclick = () => guard(async () => {
   if (!$('version').reportValidity() || uploading) return
   uploading = true
+  $('reset-first-visit').disabled = true
   for (const id of ['upload','refresh','close-dialog','choose','toggle','release']) $(id).disabled = true
   try {
     const result = unwrap(await window.studio.publish($('version').value, plan.files))
@@ -33,6 +47,7 @@ $('upload').onclick = () => guard(async () => {
     $('notice').textContent = '版本已提交并上传。托管平台是否部署成功，请查看原有部署平台。'
   } finally {
     uploading = false
+    $('reset-first-visit').disabled = !state?.url
     for (const id of ['upload','refresh','close-dialog','choose','toggle','release']) $(id).disabled = false
   }
 })

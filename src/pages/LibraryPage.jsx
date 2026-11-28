@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { articles } from '../data/articleData'
 
 const formats = ['全部', '图文', 'PDF', 'Markdown', 'TXT']
@@ -13,12 +13,19 @@ const getExcerpt = (article) => {
 }
 
 export default function LibraryPage() {
+  const { hash } = useLocation()
   const [query, setQuery] = useState('')
   const [format, setFormat] = useState('全部')
   const visibleArticles = articles.filter((article) =>
     (format === '全部' || getFormat(article) === format) &&
     `${article.title} ${article.content}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   )
+  useEffect(() => {
+    if (hash !== '#kiriaina') return
+    const article = document.getElementById('kiriaina')
+    article?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    article?.focus({ preventScroll: true })
+  }, [hash])
   return (
     <main className="share-page library-page">
       <section className="section share-section">
@@ -32,7 +39,7 @@ export default function LibraryPage() {
         </div>
         <p className="library-result-count" role="status">{query || format !== '全部' ? `找到 ${visibleArticles.length} 份资料` : '全部收藏'}<span>点击卡片，即可开始阅读</span></p>
         {visibleArticles.length ? <div className="article-grid">{visibleArticles.map((article, index) => (
-          <Link key={article.path} className="article-card" to={`/share/${article.slug}`} style={{ '--article-index': Math.min(index, 5) }}>
+          <Link key={article.path} id={article.slug === 'kiriaina' ? 'kiriaina' : undefined} className="article-card" to={`/share/${article.slug}`} style={{ '--article-index': Math.min(index, 5) }}>
             <div className="library-card-top"><span className={`library-format ${article.isPdf ? 'is-pdf' : ''}`}>{getFormat(article)}</span><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span></div>
             <div className="article-card-content"><h2 className="article-card-title">{article.title.replace(/^#+\s*/, '')}</h2><p className="article-card-excerpt">{getExcerpt(article)}</p></div>
             <div className="library-card-bottom"><span>{article.isPdf ? '文档阅览' : `约 ${Math.max(1, Math.ceil(article.content.length / 450))} 分钟阅读`}</span><span className="article-card-hint">开始阅读 <span aria-hidden="true">↗</span></span></div>

@@ -1,11 +1,12 @@
 import useEditMode from './hooks/useEditMode'
 import './styles/anki-batch.css'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import HiddenSpaceLayout from './components/HiddenSpaceLayout'
 import BackgroundLayer from './components/BackgroundLayer'
 import SiteHeader from './components/SiteHeader'
 import HomeIntro from './components/HomeIntro'
+import { VisitorChoice, RecruiterSpotlight } from './components/VisitorGuide'
 import MiniMusicPlayer from './components/MiniMusicPlayer'
 import MusicVisualizer from './components/MusicVisualizer'
 import PageTransition from './components/PageTransition'
@@ -15,6 +16,7 @@ import CircularRevealTransition from './components/CircularRevealTransition'
 import TransitionContext from './contexts/TransitionContext'
 import { MusicPlayerContext } from './contexts/MusicPlayerContext'
 import { musicTracks } from './data/musicTracks'
+import { INTRO_SEEN_KEY, VISITOR_ROLE_KEY } from './utils/studioFirstVisit'
 import './App.css'
 import './launcher-edge-overrides.css'
 import './home-utility-overrides.css'
@@ -38,6 +40,7 @@ function lazyWithPreload(importFunc) {
 const HomePage = lazyWithPreload(() => import('./pages/HomePage'))
 const ProfilePage = lazyWithPreload(() => import('./pages/ProfilePage'))
 const PortfolioPage = lazyWithPreload(() => import('./pages/PortfolioPage'))
+const PortfolioDetailPage = lazyWithPreload(() => import('./pages/PortfolioDetailPage'))
 const InterestsPage = lazyWithPreload(() => import('./pages/InterestsPage'))
 const SharePage = lazyWithPreload(() => import('./pages/SharePage'))
 const CategoryPage = lazyWithPreload(() => import('./pages/CategoryPage'))
@@ -67,7 +70,6 @@ const AnkiWrongCardsPage = lazyWithPreload(() => import('./pages/AnkiWrongCardsP
 const PLAYBACK_STORAGE_KEY = 'kel-music-player-playback'
 const MESSAGE_STORAGE_KEY = 'kel-music-player-messages'
 const INTRO_ENABLED_KEY = 'kel-home-daily-intro-enabled'
-const INTRO_SEEN_KEY = 'kel-home-intro-last-local-day'
 
 function localDay() {
   const now = new Date()
@@ -545,7 +547,7 @@ function MusicPlayerProvider({ children }) {
   return <MusicPlayerContext.Provider value={contextValue}>{children}</MusicPlayerContext.Provider>
 }
 
-function AppRoutes({ musicUiState, onOcAreaChange, onHomeReady, locationKey }) {
+function AppRoutes({ musicUiState, onOcAreaChange, onHomeReady, locationKey, onFinishRecruiterGuide }) {
   return (
     <Suspense fallback={<div className="route-loading-shell" role="status">页面加载中…</div>}>
       <PageTransition transitionKey={locationKey} className="site-route-shell">
@@ -564,7 +566,8 @@ function AppRoutes({ musicUiState, onOcAreaChange, onHomeReady, locationKey }) {
         <Route path="/profile/intro" element={<ProfilePage />} />
         <Route path="/qa-admin" element={<QAAdminPage />} />
         <Route path="/interests" element={<InterestsPage />} />
-        <Route path="/portfolio" element={<PortfolioPage />} />
+        <Route path="/portfolio" element={<PortfolioPage onFinishRecruiterGuide={onFinishRecruiterGuide} />} />
+        <Route path="/portfolio/:projectId" element={<PortfolioDetailPage onFinishRecruiterGuide={onFinishRecruiterGuide} />} />
         <Route path="/share" element={<SharePage />} />
         <Route path="/share/:slug" element={<ArticleDetailPage />} />
         <Route path="/works/writing" element={<PublicWritingPage />} />
@@ -605,9 +608,10 @@ function AppRoutes({ musicUiState, onOcAreaChange, onHomeReady, locationKey }) {
   )
 }
 
-function AppShell() {
+function AppShell({ replayFirstVisit }) {
   useEditMode()
   const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const hasPreloaded = sessionStorage.getItem('routes-preloaded')
@@ -650,6 +654,14 @@ function AppShell() {
 
 
   const [introEnabled, setIntroEnabled] = useState(() => readIntroPreference(INTRO_ENABLED_KEY) !== 'false')
+  const [visitorRole, setVisitorRole] = useState(() => replayFirstVisit ? null : readIntroPreference(VISITOR_ROLE_KEY))
+  const [recruiterGuide, setRecruiterGuide] = useState(false)
+  const [readProfile, setReadProfile] = useState(false)
+  const chooseVisitor = useCallback((role) => {
+    saveIntroPreference(VISITOR_ROLE_KEY, role)
+    setVisitorRole(role)
+    setRecruiterGuide(role === 'hr')
+  }, [])
   const [ocArea, setOcArea] = useState(null)
   const [musicUiState, setMusicUiState] = useState({
     isExpanded: false,
@@ -663,30 +675,37 @@ function AppShell() {
   const isHiddenSpace = location.pathname.startsWith('/hidden')
 
   const [wasHome, setWasHome] = useState(isHomePage)
-  const [introRun, setIntroRun] = useState(() => dailyIntroFor(isHomePage, introEnabled))
+  const [introRun, setIntroRun] = useState(() =>
+    replayFirstVisit ? { day: localDay(), firstVisit: true } : dailyIntroFor(isHomePage, introEnabled),
+  )
   const [introRevealing, setIntroRevealing] = useState(false)
   const [homeReady, setHomeReady] = useState(false)
   if (wasHome !== isHomePage) {
     setWasHome(isHomePage)
     setHomeReady(false)
     setIntroRevealing(false)
-    setIntroRun(dailyIntroFor(isHomePage, introEnabled))
+    setIntroRun(recruiterGuide ? null : dailyIntroFor(isHomePage, introEnabled))
   }
-
-  useEffect(() => {
-    if (introRun?.day && introEnabled) saveIntroPreference(INTRO_SEEN_KEY, introRun.day)
-  }, [introRun, introEnabled])
 
   const handleHomeReady = useCallback(() => setHomeReady(true), [])
   const revealIntro = useCallback(() => setIntroRevealing(true), [])
   const finishIntro = useCallback(() => {
+    if (introRun?.day) saveIntroPreference(INTRO_SEEN_KEY, introRun.day)
     setIntroRun(null)
     setIntroRevealing(false)
-  }, [])
+  }, [introRun])
   const changeIntroSetting = (enabled) => {
     saveIntroPreference(INTRO_ENABLED_KEY, String(enabled))
     setIntroEnabled(enabled)
     if (!enabled) finishIntro()
+  }
+  const startRecruiterGuide = () => {
+    setReadProfile(false)
+    finishIntro()
+    if (!visitorRole) chooseVisitor('hr')
+    else setRecruiterGuide(true)
+    if (!isHomePage) navigate('/')
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
   const testIntro = import.meta.env.DEV && isHomePage &&
     ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
@@ -696,15 +715,24 @@ function AppShell() {
           setIntroRevealing(false)
         }
       : undefined
-  const showIntro = isHomePage && introEnabled && Boolean(introRun)
+  const showIntro = isHomePage && Boolean(introRun) && (introEnabled || Boolean(introRun.firstVisit))
   const introClass = showIntro ? (introRevealing ? ' site--intro-revealing' : ' site--intro-covered') : ''
+  const visitorChoice = isHomePage && !visitorRole ? <VisitorChoice onChoose={chooseVisitor} /> : null
+  const onProfile = location.pathname === '/profile' || location.pathname === '/profile/intro'
+  const guideStep = recruiterGuide && !showIntro && (isHomePage ? 'profile' : onProfile ? 'portfolio' : null)
+  const finishRecruiterGuide = () => setRecruiterGuide(false)
 
   return (
     <TransitionContext.Provider value={{ showGlobalMask, setShowGlobalMask }}>
       <div className={'site' + introClass} inert={showIntro || undefined}>
         {!isHiddenSpace && <BackgroundLayer mode="base" />}
         <ClickEffects />
-        <SiteHeader introEnabled={introEnabled} onIntroSettingChange={changeIntroSetting} onTestIntro={testIntro} />
+        <SiteHeader
+          introEnabled={introEnabled}
+          onIntroSettingChange={changeIntroSetting}
+          onTestIntro={testIntro}
+          onStartRecruiterGuide={startRecruiterGuide}
+        />
         <AppRoutes
           onHomeReady={handleHomeReady}
           locationKey={location.pathname + location.hash}
@@ -713,6 +741,7 @@ function AppShell() {
             isMusicSceneActive: isHomePage && musicUiState.isExpanded,
           }}
           onOcAreaChange={setOcArea}
+          onFinishRecruiterGuide={recruiterGuide ? finishRecruiterGuide : undefined}
         />
         <MiniMusicPlayer isHomePage={isHomePage} ocArea={ocArea} onUiStateChange={setMusicUiState} />
         <MusicVisualizer />
@@ -730,15 +759,26 @@ function AppShell() {
           />
         )}
       </div>
-      {showIntro && <HomeIntro homeReady={homeReady} onReveal={revealIntro} onDone={finishIntro} />}
+      {showIntro
+        ? <HomeIntro homeReady={homeReady} onReveal={revealIntro} onDone={finishIntro} visitorChoice={visitorChoice} />
+        : visitorChoice}
+      {guideStep && (
+        <RecruiterSpotlight
+          key={guideStep}
+          step={guideStep}
+          collapsed={guideStep === 'portfolio' && readProfile}
+          onRead={() => setReadProfile(true)}
+          onSkip={finishRecruiterGuide}
+        />
+      )}
     </TransitionContext.Provider>
   )
 }
 
-function App() {
+function App({ replayFirstVisit }) {
   return (
     <MusicPlayerProvider>
-      <AppShell />
+      <AppShell replayFirstVisit={replayFirstVisit} />
     </MusicPlayerProvider>
   )
 }

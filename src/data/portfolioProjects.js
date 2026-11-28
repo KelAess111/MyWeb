@@ -1,7 +1,6 @@
 export const portfolioProjects = [
   {
     id: 'let-there-be-light',
-    number: '01',
     title: '神说要有光',
     subtitle: '在黑暗中，辨认光的代价。',
     category: '叙事探索 / 元素解谜',
@@ -11,6 +10,17 @@ export const portfolioProjects = [
     status: '可试玩 Demo',
     cover: '/portfolio/let-there-be-light-cover.png',
     coverAlt: '《神说要有光》的深蓝色水下开始界面与游戏标题',
+    summary: '用火光辨认迷宫里的影子，在元素互动中寻找前路。',
+    video: {
+      title: '试玩实录',
+      src: '/portfolio/let-there-be-light/video.mp4',
+    },
+    screenshots: [
+      { src: '/portfolio/let-there-be-light/scene-1.jpg', caption: '火光照亮迷宫墙面' },
+      { src: '/portfolio/let-there-be-light/scene-2.jpg', caption: '洞穴里的水与元素互动' },
+      { src: '/portfolio/let-there-be-light/scene-3.jpg', caption: '在狭窄的通道中探索' },
+      { src: '/portfolio/let-there-be-light/scene-4.jpg', caption: '烛光下的场景机关' },
+    ],
     description:
       '一款围绕光影与元素交互展开的叙事探索游戏。玩家借火光与墙壁的影子辨认迷宫，在火、水、木、土与金的相互作用中寻找前路。光能驱散黑暗，也会燃烧生命；散落的诗与最后的选择，通向不同的结局。',
     responsibility:
@@ -24,7 +34,6 @@ export const portfolioProjects = [
   },
   {
     id: 'witch-in-a-perfume-bottle',
-    number: '02',
     title: '香水瓶中的魔女',
     subtitle: '一段异国旅途，一场奇异事件。',
     category: '视觉小说',
@@ -34,6 +43,7 @@ export const portfolioProjects = [
     status: '可试玩 Demo',
     cover: '/portfolio/perfume-witch-night.png',
     coverAlt: '《香水瓶中的魔女》游戏中的蓝色夜间大厅场景',
+    summary: '一部通过对话、场景和声音展开的异国旅行视觉小说。',
     description:
       '主人公与随从来到一个新的国家，在旅途中遇上奇异事件。故事以视觉小说的形式展开，通过人物对话、场景与声音，逐步呈现这段异国经历。',
     responsibility:
@@ -52,7 +62,6 @@ export const portfolioProjects = [
   },
   {
     id: 'chu-ji-yin-lu',
-    number: '03',
     title: '触机引路',
     subtitle: '布置机关，为小球找到出路。',
     category: '2D 物理解谜',
@@ -62,6 +71,17 @@ export const portfolioProjects = [
     status: '可试玩',
     cover: '/portfolio/chu-ji-yin-lu-cover.jpg',
     coverAlt: '《触机引路》的蓝黑色主界面，画面中有滚动的小球和开始游戏按钮',
+    summary: '布置机关，利用碰撞和反弹为小球规划路线。',
+    video: {
+      title: '游戏 PV',
+      src: '/portfolio/chu-ji-yin-lu/video.mp4',
+    },
+    screenshots: [
+      { src: '/portfolio/chu-ji-yin-lu/scene-1.jpg', caption: '小球与场地边缘的机关' },
+      { src: '/portfolio/chu-ji-yin-lu/scene-2.jpg', caption: '连接两处空间的窄通道' },
+      { src: '/portfolio/chu-ji-yin-lu/scene-3.jpg', caption: '平台与小球的落点' },
+      { src: '/portfolio/chu-ji-yin-lu/scene-4.jpg', caption: 'PV 中展示的圆形机关区域' },
+    ],
     description:
       '一款围绕小球运动与机关布置展开的 2D 解谜游戏。玩家调整装置，利用碰撞改变小球的运动路线，再发射小球检验解法。',
     responsibility:

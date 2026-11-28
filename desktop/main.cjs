@@ -32,6 +32,7 @@ function info() {
   if (!base) return { root, error: '请先选择网站项目文件夹' }
   const url = new URL(sitePath, base)
   url.searchParams.delete('editMode'); url.searchParams.delete('preview'); url.searchParams.delete('edit')
+  url.searchParams.delete('studioFirstVisit')
   url.searchParams.set(mode === 'edit' ? 'editMode' : 'preview', mode === 'edit' ? 'local' : 'true')
   return { root, mode, url: url.href }
 }
