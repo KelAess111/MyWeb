@@ -1,4 +1,7 @@
 import illustratedArticle from './kiriaina-article.json'
+import projectArticleText from './projectArticleText.json'
+import prologuePdf from '../assets/project-documents/tidal-bone-echo-prologue.pdf?url'
+import kel1001Pdf from '../assets/project-documents/kel-1001.pdf?url'
 
 // 同时读取 .txt、.md 和 .pdf 文件
 const txtModules = import.meta.glob('../assets/article/*.txt', {
@@ -117,13 +120,38 @@ const illustrated = {
   ].join('\n'),
 }
 
-export const articles = [illustrated, ...localArticles, ...externalArticles]
+const projectArticles = [
+  {
+    slug: 'tidal-bone-echo-prologue',
+    title: '《潮汐骨骼回声》序章关卡策划案（增订版）',
+    category: '策划案',
+    summary: '从滨海车站到海底城市的序章设计，记录场景白模、叙事推进与骨骼共振谜题。',
+    pdfUrl: prologuePdf,
+  },
+  {
+    slug: 'kel-1001',
+    title: '《潮汐骨骼回声》开发日志 Kel-1001',
+    category: '开发日志',
+    summary: '记录滨海关卡白模、芮瑟特角色建模，以及电车开场对话的视觉设计和 UE 测试。',
+    pdfUrl: kel1001Pdf,
+  },
+].map((article) => ({
+  ...article,
+  path: `project://${article.slug}`,
+  fileName: article.title,
+  content: projectArticleText[article.slug],
+  rawContent: null,
+  isMarkdown: false,
+  isPdf: true,
+}))
+
+export const articles = [illustrated, ...localArticles, ...externalArticles, ...projectArticles]
   .filter((item) => item.title)
   .sort((left, right) => articleCollator.compare(left.title, right.title))
   .map((item, index) => ({
     ...item,
     id: `article-${index + 1}`,
-    slug: item.isIllustrated ? 'kiriaina' : getSlug(item.fileName, index),
+    slug: item.slug ?? (item.isIllustrated ? 'kiriaina' : getSlug(item.fileName, index)),
     excerpt: item.isPdf ? 'PDF 文档' : (item.content.slice(0, 180).trim() + (item.content.length > 180 ? '…' : '')),
   }))
 
