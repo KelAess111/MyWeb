@@ -5,6 +5,7 @@ import { portfolioProjects } from '../data/portfolioProjects'
 import '../styles/portfolio.css'
 
 function ProjectDownloads({ project }) {
+  const downloadVersion = project.downloadVersion ?? 'Windows 试玩版'
   return (
     <section className="portfolio-project-download">
       <h2>下载试玩</h2>
@@ -18,8 +19,8 @@ function ProjectDownloads({ project }) {
         {project.downloadUrl && (
           <a href={project.downloadUrl} className={`btn ${project.baiduUrl ? 'portfolio-download-backup' : 'primary'}`}
             target="_blank" rel="noopener noreferrer"
-            aria-label={`通过 GitHub 下载《${project.title}》Windows 试玩版（新窗口打开）`}>
-            {project.baiduUrl ? 'GitHub 备用下载' : '下载 Windows 试玩版'} <span aria-hidden="true">↗</span>
+            aria-label={`通过 GitHub 下载《${project.title}》${downloadVersion}（新窗口打开）`}>
+            {project.baiduUrl ? 'GitHub 备用下载' : "下载 " + downloadVersion} <span aria-hidden="true">↗</span>
           </a>
         )}
         {!project.baiduUrl && !project.downloadUrl && <span className="portfolio-download-pending">试玩包待上传</span>}

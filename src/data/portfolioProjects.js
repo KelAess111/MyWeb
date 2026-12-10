@@ -1,5 +1,22 @@
 export const portfolioProjects = [
   {
+    id: 'ice-match',
+    title: '为了志愿时长，我成为了史无前例的冰冰冰清理高手',
+    subtitle: '雪下得再大，志愿时长也得挣。',
+    category: '剧情三消 / 益智解谜',
+    engine: 'Unity',
+    platform: 'Windows',
+    status: '正式版 v1.1',
+    cover: '/portfolio/ice-match-cover.png',
+    coverAlt: '《冰冰冰清理高手》的蓝白色冰雪标题字',
+    summary: '跟着芮清扫雪后校园，通过交换棋子消除积雪、击碎坚冰。',
+    description: '为了攒够志愿时长，芮报名参加校园清雪。玩家跟随她的故事，通过交换相邻棋子完成三消，逐步清掉积雪和坚冰。随着清扫深入，铲子等道具和不同的关卡机制会改变解法。',
+    downloadUrl: 'https://github.com/KelAess111/MyWeb/releases/download/ice-match-v1.1/IceMatch-v1.1-Unity-Windows.zip',
+    downloadName: 'IceMatch-v1.1-Unity-Windows.zip',
+    downloadVersion: 'Windows 正式版',
+    downloadNote: '请完整解压 ZIP，再进入 IceMatchWindows 文件夹运行带游戏标题的 .exe 文件。请将程序和同目录的游戏数据保留在一起。',
+  },
+  {
     id: 'let-there-be-light',
     title: '神说要有光',
     subtitle: '在黑暗中，辨认光的代价。',
