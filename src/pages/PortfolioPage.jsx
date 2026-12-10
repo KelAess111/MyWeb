@@ -41,7 +41,7 @@ function PortfolioPage({ onFinishRecruiterGuide }) {
                   if (!event.target.closest('a')) navigate(path)
                 }}
               >
-                <div className="portfolio-project-visual">
+                <div className="portfolio-project-visual" style={project.coverAspectRatio && { '--portfolio-cover-ratio': project.coverAspectRatio }}>
                   <img src={project.cover} alt={project.coverAlt} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
                 </div>
                 <div className="portfolio-project-content">

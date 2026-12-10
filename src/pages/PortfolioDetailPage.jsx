@@ -51,7 +51,7 @@ function ProjectMedia({ project }) {
           />
         </section>
       ) : (
-        <img className="portfolio-detail-cover" src={project.cover} alt={project.coverAlt} />
+        <img className="portfolio-detail-cover" src={project.cover} alt={project.coverAlt} style={project.coverAspectRatio && { '--portfolio-cover-ratio': project.coverAspectRatio }} />
       )}
       {project.screenshots?.length > 0 && (
         <section className="portfolio-detail-panel">

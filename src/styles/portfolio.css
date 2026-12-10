@@ -26,7 +26,7 @@
   border-color: #a5b8dc;
   background: rgb(31 37 63 / .95);
 }
-.portfolio-project-visual { aspect-ratio: 16 / 10; overflow: hidden; background: #0a1223; }
+.portfolio-project-visual { aspect-ratio: var(--portfolio-cover-ratio, 16 / 10); overflow: hidden; background: #0a1223; }
 .portfolio-project-visual > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .portfolio-project-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: clamp(18px, 2.1vw, 26px); }
 .portfolio-detail-link, .portfolio-return { display: inline-flex; align-items: center; gap: 8px; color: #dae6ff; text-decoration: none; }
@@ -69,7 +69,7 @@
 .portfolio-detail-media { display: grid; gap: 16px; min-width: 0; }
 .portfolio-detail-panel { padding: clamp(14px, 2vw, 23px); }
 .portfolio-detail-panel h2 { color: #f1f2ff; font-size: 1.1rem; margin: 0 0 12px; }
-.portfolio-detail-cover { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.portfolio-detail-cover { display: block; width: 100%; aspect-ratio: var(--portfolio-cover-ratio, 16 / 10); object-fit: cover; }
 .portfolio-media-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 11px; }
 .portfolio-media-heading h2 { margin: 0; }
 .portfolio-media-heading a { color: #d4e2fa; font-size: .78rem; text-decoration: none; }
