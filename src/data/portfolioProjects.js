@@ -14,8 +14,8 @@ export const portfolioProjects = [
     coverAspectRatio: '16 / 9',
     coverAlt: '《冰冰冰清理高手》的游戏开始界面，左侧是标题和菜单，右侧是雪地里的芮瑟特',
     screenshots: [
-      { src: iceMatchStory, caption: '剧情开场：芮瑟特在雪后的校园里赶早八' },
-      { src: '/portfolio/ice-match/gameplay.png', caption: '玩法展示：「彼岸双生」的对称消除关卡' },
+      { src: iceMatchStory, alt: '剧情开场：芮瑟特在雪后的校园里赶早八' },
+      { src: '/portfolio/ice-match/gameplay.png', alt: '玩法展示：「彼岸双生」的对称消除关卡' },
     ],
     summary: '跟着芮清扫雪后校园，通过交换棋子消除积雪、击碎坚冰。',
     description: '为了攒够志愿时长，芮报名参加校园清雪。玩家跟随她的故事，通过交换相邻棋子完成三消，逐步清掉积雪和坚冰。随着清扫深入，铲子等道具和不同的关卡机制会改变解法。',

@@ -57,12 +57,12 @@ function ProjectMedia({ project }) {
         <section className="portfolio-detail-panel">
           <h2>游戏截图</h2>
           <div className="portfolio-screenshots">
-            {project.screenshots.map(({ src, caption }) => (
+            {project.screenshots.map(({ src, caption, alt = caption }) => (
               <figure key={src}>
-                <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`查看大图：${caption}`}>
-                  <img src={src} alt={caption} loading="lazy" decoding="async" />
+                <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`查看大图：${alt}`}>
+                  <img src={src} alt={alt} loading="lazy" decoding="async" />
                 </a>
-                <figcaption>{caption}</figcaption>
+                {caption && <figcaption>{caption}</figcaption>}
               </figure>
             ))}
           </div>
