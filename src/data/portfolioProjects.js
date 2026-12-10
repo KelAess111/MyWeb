@@ -9,11 +9,18 @@ export const portfolioProjects = [
     status: '正式版 v1.1',
     cover: '/portfolio/ice-match-cover.png',
     coverAlt: '《冰冰冰清理高手》的蓝白色冰雪标题字',
+    screenshots: [
+      { src: '/portfolio/ice-match/story.png', caption: '剧情开场：芮瑟特在雪后的校园里赶早八' },
+      { src: '/portfolio/ice-match/gameplay.png', caption: '玩法展示：「彼岸双生」的对称消除关卡' },
+    ],
     summary: '跟着芮清扫雪后校园，通过交换棋子消除积雪、击碎坚冰。',
     description: '为了攒够志愿时长，芮报名参加校园清雪。玩家跟随她的故事，通过交换相邻棋子完成三消，逐步清掉积雪和坚冰。随着清扫深入，铲子等道具和不同的关卡机制会改变解法。',
     downloadUrl: 'https://github.com/KelAess111/MyWeb/releases/download/ice-match-v1.1/IceMatch-v1.1-Unity-Windows.zip',
     downloadName: 'IceMatch-v1.1-Unity-Windows.zip',
     downloadVersion: 'Windows 正式版',
+    baiduUrl: 'https://pan.baidu.com/s/1uXWek9-snE6eigRho37JJw?pwd=suvx',
+    baiduCode: 'suvx',
+    baiduFileName: 'SuperIceClear.zip',
     downloadNote: '请完整解压 ZIP，再进入 IceMatchWindows 文件夹运行带游戏标题的 .exe 文件。请将程序和同目录的游戏数据保留在一起。',
   },
   {
