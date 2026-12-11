@@ -2,6 +2,7 @@ import illustratedArticle from './kiriaina-article.json'
 import projectArticleText from './projectArticleText.json'
 import prologuePdf from '../assets/project-documents/tidal-bone-echo-prologue.pdf?url'
 import kel1001Pdf from '../assets/project-documents/kel-1001.pdf?url'
+import iceMatchDevNotesPdf from '../assets/project-documents/ice-match-dev-notes.pdf?url'
 
 // 同时读取 .txt、.md 和 .pdf 文件
 const txtModules = import.meta.glob('../assets/article/*.txt', {
@@ -135,6 +136,13 @@ const projectArticles = [
     summary: '记录滨海关卡白模、芮瑟特角色建模，以及电车开场对话的视觉设计和 UE 测试。',
     pdfUrl: kel1001Pdf,
   },
+  {
+    slug: 'ice-match-dev-notes',
+    title: '《冰冰冰清理高手》设计开发说明',
+    category: '开发日志',
+    summary: '两页开发记录，涵盖校园清雪的创作背景、三消关卡、Unity 实现与素材分工。',
+    pdfUrl: iceMatchDevNotesPdf,
+  },
 ].map((article) => ({
   ...article,
   path: `project://${article.slug}`,
@@ -145,7 +153,17 @@ const projectArticles = [
   isPdf: true,
 }))
 
-export const articles = [illustrated, ...localArticles, ...externalArticles, ...projectArticles]
+const kelChatWith = {
+  path: 'download://kelchatwith-unity',
+  slug: 'kelchatwith-unity',
+  title: 'KelChatWith for Unity v0.2.0',
+  category: '工具与插件',
+  fileName: 'KelChatWith-Unity-0.2.0.unitypackage',
+  content: '面向 Unity 项目的通用对话编辑器，适用于视觉小说、剧情演出和角色对话。',
+  downloadUrl: 'https://github.com/KelAess111/MyWeb/releases/download/kelchatwith-unity-v0.2.0/KelChatWith-Unity-0.2.0.unitypackage',
+}
+
+export const articles = [illustrated, ...localArticles, ...externalArticles, ...projectArticles, kelChatWith]
   .filter((item) => item.title)
   .sort((left, right) => articleCollator.compare(left.title, right.title))
   .map((item, index) => ({

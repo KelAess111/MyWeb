@@ -34,12 +34,17 @@ function ArticleDetailPage() {
       <article className="article-detail-container">
         <header className="article-detail-header">
           <Link to="/share" className="article-back-link">← 返回列表</Link>
-          <p className="reading-meta">{article.isPdf ? 'PDF / 文档阅览' : `${article.isIllustrated ? '图文文章' : article.isMarkdown ? 'MARKDOWN' : 'TXT'} / 约 ${Math.max(1, Math.ceil(article.content.length / 450))} 分钟阅读`}</p>
+          <p className="reading-meta">{article.downloadUrl ? article.category : article.isPdf ? 'PDF / 文档阅览' : `${article.isIllustrated ? '图文文章' : article.isMarkdown ? 'MARKDOWN' : 'TXT'} / 约 ${Math.max(1, Math.ceil(article.content.length / 450))} 分钟阅读`}</p>
           <h1 className="article-detail-title">{article.title.replace(/^#+\s*/, '')}</h1>
         </header>
 
         <div className="article-detail-body">
-          {article.isPdf ? (
+          {article.downloadUrl ? (
+            <>
+              <p>{article.content}</p>
+              <a className="btn primary" href={article.downloadUrl}>下载 {article.fileName}</a>
+            </>
+          ) : article.isPdf ? (
             <Suspense fallback={
               <div className="pdf-loading">
                 <div className="loading-spinner"></div>
@@ -64,7 +69,9 @@ function ArticleDetailPage() {
           )}
         </div>
       </article>
-      <footer className="reading-footer"><span>读到这里，谢谢你的停留。</span><Link to="/share">继续探索资料 →</Link></footer>
+      {!article.downloadUrl && (
+        <footer className="reading-footer"><span>读到这里，谢谢你的停留。</span><Link to="/share">继续探索资料 →</Link></footer>
+      )}
     </main>
   )
 }
