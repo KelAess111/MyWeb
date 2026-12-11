@@ -50,3 +50,33 @@
   .illustrated-section { grid-template-columns: minmax(0, 1fr); }
   .illustrated-references .illustrated-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.illustrated-section--full { grid-template-columns: minmax(0, 1fr); }
+
+.illustrated-article--project .illustrated-credit + .illustrated-credit { margin-top: .3rem; }
+.illustrated-article--project .illustrated-section { padding-block: clamp(1.5rem, 3vw, 2.5rem); }
+.illustrated-article--project .illustrated-gallery.is-single .illustrated-figure { max-width: none; }
+.illustrated-article .illustrated-section h3 {
+  color: #f5ddef;
+  font-size: clamp(19px, 2.1vw, 25px);
+  margin: 0 0 .8rem;
+  line-height: 1.45;
+}
+
+.illustrated-table { overflow-x: auto; margin: 1rem 0; }
+.illustrated-table table { width: 100%; border-collapse: collapse; font-size: .94em; line-height: 1.7; }
+.illustrated-table th, .illustrated-table td {
+  padding: .65rem;
+  border: 1px solid var(--illustrated-rule);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.illustrated-table th { background: rgba(166, 146, 207, .12); color: #f5ddef; }
+.illustrated-field span {
+  display: inline-block;
+  width: min(13rem, 48%);
+  margin-inline: .6em;
+  border-bottom: 1px solid var(--illustrated-rule);
+}
+.illustrated-pdf-download { margin-top: 1.8rem; }

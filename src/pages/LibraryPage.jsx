@@ -23,7 +23,7 @@ export default function LibraryPage() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('全部')
   const visibleArticles = articles.filter((article) =>
-    (filter === '全部' || article.category === filter || getFormat(article) === filter) &&
+    (filter === '全部' || article.category === filter || getFormat(article) === filter || (filter === 'PDF' && article.pdfUrl)) &&
     `${article.title} ${article.content}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   )
   useEffect(() => {

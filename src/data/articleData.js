@@ -1,5 +1,5 @@
 import illustratedArticle from './kiriaina-article.json'
-import projectArticleText from './projectArticleText.json'
+import projectArticleContent from './projectArticleContent.json'
 import prologuePdf from '../assets/project-documents/tidal-bone-echo-prologue.pdf?url'
 import kel1001Pdf from '../assets/project-documents/kel-1001.pdf?url'
 import iceMatchDevNotesPdf from '../assets/project-documents/ice-match-dev-notes.pdf?url'
@@ -121,6 +121,17 @@ const illustrated = {
   ].join('\n'),
 }
 
+function projectSearchText({ byline, sections }) {
+  return [
+    ...byline,
+    ...sections.flatMap(({ title, blocks, figures = [] }) => [
+      title,
+      ...blocks.flatMap(block => block.type === 'table' ? block.rows.flat() : [block.text]),
+      ...figures.map(figure => figure.caption),
+    ]),
+  ].filter(Boolean).join('\n')
+}
+
 const projectArticles = [
   {
     slug: 'tidal-bone-echo-prologue',
@@ -140,18 +151,20 @@ const projectArticles = [
     slug: 'ice-match-dev-notes',
     title: '《冰冰冰清理高手》设计开发说明',
     category: '开发日志',
-    summary: '两页开发记录，涵盖校园清雪的创作背景、三消关卡、Unity 实现与素材分工。',
+    summary: '记录校园清雪的创作背景、三消关卡、Unity 实现与素材分工。',
     pdfUrl: iceMatchDevNotesPdf,
   },
-].map((article) => ({
-  ...article,
-  path: `project://${article.slug}`,
-  fileName: article.title,
-  content: projectArticleText[article.slug],
-  rawContent: null,
-  isMarkdown: false,
-  isPdf: true,
-}))
+].map((article) => {
+  const content = projectArticleContent[article.slug]
+  return {
+    ...article,
+    ...content,
+    path: `project://${article.slug}`,
+    fileName: article.title,
+    content: projectSearchText(content),
+    isIllustrated: true,
+  }
+})
 
 const kelChatWith = {
   path: 'download://kelchatwith-unity',

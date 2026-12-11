@@ -54,7 +54,14 @@ function ArticleDetailPage() {
               <PDFViewer key={article.pdfUrl} url={article.pdfUrl} fileName={article.fileName} />
             </Suspense>
           ) : article.isIllustrated ? (
-            <IllustratedArticle article={article} />
+            <>
+              <IllustratedArticle article={article} />
+              {article.pdfUrl && (
+                <div className="illustrated-pdf-download">
+                  <a className="btn secondary" href={article.pdfUrl} download={`${article.fileName}.pdf`}>下载原版 PDF</a>
+                </div>
+              )}
+            </>
           ) : article.isMarkdown ? (
             <ReactMarkdown
               remarkPlugins={[remarkGfm, remarkMath]}
